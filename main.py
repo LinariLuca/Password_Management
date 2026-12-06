@@ -1,46 +1,96 @@
 """
-Main script to manage passwords using Fernet encryption.
+Console password manager.
 
 The user can:
-- Add new passwords
-- View stored passwords
-- Delete existing passwords
+- Add a password (service, account, password)
+- View the saved entries and reveal one password at a time
+- Delete an entry by its number
 """
 
-from FernetClass import FernetClass
+import getpass
+
+from vault import Vault, WrongPassword, VaultError
+
+MAX_ATTEMPTS = 3
+
+
+def open_vault():
+    """Create the vault on first run, otherwise ask for the master password. Returns None if it fails."""
+    vault = Vault()
+    if not vault.exists():
+        print("No vault found: let's create one.")
+        while True:
+            password = getpass.getpass("Choose a master password (at least 8 characters) ==> ")
+            if password != getpass.getpass("Repeat it ==> "):
+                print("The two passwords are different, try again")
+                continue
+            try:
+                vault.create(password)
+                return vault
+            except ValueError as error:
+                print(error)
+    for _ in range(MAX_ATTEMPTS):
+        try:
+            vault.unlock(getpass.getpass("Master password ==> "))
+            return vault
+        except WrongPassword:
+            print("Wrong master password")
+    print("Too many wrong attempts")
+    return None
+
+
+def show_list(vault):
+    for number, entry in enumerate(vault.entries, start=1):
+        print(f"{number}) {entry['service']} | {entry['account']} | ********")
+
+
+def ask_number(vault, question):
+    """Ask for an entry number; return its 0-based index, or None if the user presses Enter or types something invalid."""
+    answer = input(question).strip()
+    if answer.isdigit() and 1 <= int(answer) <= len(vault.entries):
+        return int(answer) - 1
+    if answer:
+        print("That number does not exist")
+    return None
+
 
 def main():
-    # Create an instance of FernetClass
-    cf = FernetClass()
-    # Generate or load the encryption key
-    cf.generate_fer()
+    try:
+        vault = open_vault()
+    except VaultError as error:
+        print(error)
+        return
+    if vault is None:
+        return
 
-    # Loop until the user provides a valid master username
     while True:
-        master_user = input("Enter the name of the master user ==> ").strip()
-        if master_user == "":
-            print("The master password cannot be empty")
+        answer = input("What do you want to do? Add / View / Delete (q to exit) ==> ").strip().lower()
+        if answer == "add":
+            try:
+                vault.add(input("Service (e.g. Gmail) ==> "), input("Account / username ==> "),
+                          getpass.getpass("Password ==> "))
+                print("Saved")
+            except ValueError as error:
+                print(error)
+        elif answer in ("view", "delete"):
+            if not vault.entries:
+                print("The vault is empty")
+                continue
+            show_list(vault)
+            if answer == "view":
+                index = ask_number(vault, "Number of the password to show (Enter to go back) ==> ")
+                if index is not None:
+                    print("Password:", vault.entries[index]["password"])
+            else:
+                index = ask_number(vault, "Number of the entry to delete (Enter to go back) ==> ")
+                if index is not None and input("Delete it for good? y/n ==> ").strip().lower() == "y":
+                    vault.delete(index)
+                    print("Deleted")
+        elif answer == "q":
+            return
         else:
-            break
+            print("Please write Add / View / Delete / q")
 
-    # Main loop to handle user commands
-    while True:
-        user_answer = input("Hello, what do you want to do inside the program? Add? View? Delete? If you want to exit, press q ==> ").lower()
-        if user_answer == "add":
-            # Add a new password entry
-            cf.add(master_user)
-        elif user_answer == "view":
-            # View all passwords associated with the master user
-            cf.view(master_user)
-        elif user_answer == "delete":
-            # Delete a password for the master user
-            cf.delete_psw(master_user)
-        elif user_answer == "q":
-            # Exit the program
-            quit()
-        else:
-            # Handle invalid commands
-            print("Please write Add / View / Delete / q, otherwise I cannot proceed")
 
-# Start the program
-main()
+if __name__ == "__main__":
+    main()

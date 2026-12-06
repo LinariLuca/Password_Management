@@ -1,64 +1,65 @@
 # 🔐 Python Password Manager
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python)](https://www.python.org/downloads/)
-
-This project is a simple **password manager** developed in Python.  
-It allows you to securely store, view, and delete passwords using **symmetric encryption** via the [Fernet](https://cryptography.io/en/latest/fernet/) module.  
-Passwords are encrypted and stored locally in a text file, while the encryption key is managed in a separate file.
+A small **console password manager** written in Python.
+Every entry (service, account, password) is stored in a single encrypted file, protected by a **master password**.
 
 ---
 
 ## 🚀 Features
 
-✅ Add encrypted passwords associated with a master user  
-✅ View all stored passwords for a given master user  
-✅ Delete specific passwords with confirmation prompts  
-✅ Auto-generates the encryption key file if it does not exist  
-✅ Input masking for password entry  
+✅ A real master password: nothing can be read without it
+✅ Add entries made of service, account and password
+✅ View the list with hidden passwords and reveal one at a time
+✅ Delete an entry by its number, with confirmation
+✅ Wrong master password, damaged or modified files are detected
+✅ Logic separated from the console (`vault.py`), so it can be reused (for example by a graphical interface) and is covered by tests
+
+---
+
+## 🔒 How it is protected
+
+- The key is **never saved**: it is derived from the master password with [scrypt](https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/#cryptography.hazmat.primitives.kdf.scrypt.Scrypt) and a random salt.
+- The whole content is encrypted with [Fernet](https://cryptography.io/en/latest/fernet/), which also detects any change to the file.
+- The file `vault.json` shows no service, account or password in clear text, and is readable only by your user.
+- ⚠️ If you forget the master password there is **no way to recover** the data.
+- This is a learning project: for real passwords use a well-known, audited password manager.
 
 ---
 
 ## 📂 Project Structure
 
-- **main.py** – Main script to start the game
-- **FernetClass.py** – Class handling encryption, storage, and deletion logic
-- **File_key.key** - (Auto-generated) encryption key
-- **Password.txt** - (Auto-generated) encrypted password storage
-- **README.md** - Project documentation
+- **main.py** – Console interface
+- **vault.py** – Encryption, storage and deletion logic (no `input`/`print`)
+- **test_vault.py** – Automated tests
+- **vault.json** – (Auto-generated, not in the repository) your encrypted vault
 
 ---
 
 ## ⚙️ Requirements
 
-- Python 3.x
-- cryptography library
-
-You can install the required library via: pip install cryptography
+- Python 3.8+
+- cryptography library: `pip install cryptography`
 
 ---
 
-## 📬 Contact & Collaboration
+## 💡 Getting Started
 
-For questions, suggestions, or collaborations on this or **other larger projects**, feel free to reach out:
+1. Clone this repository: `git clone https://github.com/LinariLuca/Password_Management.git`
+2. `cd Password_Management`
+3. `python main.py` (the first run asks you to choose a master password)
 
-📧 **luca.linari@gmail.com**
-
----
-
-## 💡 How to Run 
-
-1. Clone this repository at URL: https://github.com/LinariLuca/Password_Management.git
-2. cd Password_Management-main
-3. python main.py
-4. Enjoy the project (in “Password.txt” there is already a user with a corresponding password)
+To run the tests: `python -m unittest -v`
 
 ---
 
 ## 📌 Future work / possible improvements
 
-1. Define that when a user enters a password, it must have a certain minimum length and certain special characters (e.g. oblige user to have at least one character such as ! or # and at least one capital letter)
-2. Store data in a SQLite encrypted database instead of plain text
-3. Create a GUI with Tkinter
+1. A graphical interface to try it without the console
+2. A password generator and a strength check
+3. Export / import of the vault
 
+---
 
+## 📬 Contact & Collaboration
 
+Created by Linari Luca – [GitHub](https://github.com/LinariLuca)

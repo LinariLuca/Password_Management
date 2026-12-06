@@ -1,0 +1,6 @@
+vault.json
+vault.json.tmp
+File_key.key
+Password.txt
+__pycache__/
+.DS_Store
