@@ -62,4 +62,6 @@ To run the tests: `python -m unittest -v`
 
 ## 📬 Contact & Collaboration
 
-Created by Linari Luca – [GitHub](https://github.com/LinariLuca)
+For questions, suggestions, or collaborations on this or **other larger projects**, feel free to reach out:
+
+📧 **luca.linari@gmail.com**
