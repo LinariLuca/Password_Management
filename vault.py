@@ -13,7 +13,7 @@ import os
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-MIN_MASTER_LENGTH = 8
+MIN_MASTER_LENGTH = 12
 SCRYPT_PARAMS = dict(length=32, n=2**15, r=8, p=1)  # n=2**14 is the documented minimum for interactive logins
 
 
@@ -93,7 +93,7 @@ class Vault:
             "data": self._fernet.encrypt(json.dumps(self.entries).encode()).decode(),
         }
         temporary = self.path + ".tmp"  # write a copy first: a crash never leaves a half-written vault
-        with open(temporary, "w", encoding="utf-8") as f:
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # only the current user can read it, from the first byte
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(content, f)
         os.replace(temporary, self.path)
-        os.chmod(self.path, 0o600)  # only the current user can read it

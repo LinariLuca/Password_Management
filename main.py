@@ -20,7 +20,7 @@ def open_vault():
     if not vault.exists():
         print("No vault found: let's create one.")
         while True:
-            password = getpass.getpass("Choose a master password (at least 8 characters) ==> ")
+            password = getpass.getpass("Choose a master password (at least 12 characters) ==> ")
             if password != getpass.getpass("Repeat it ==> "):
                 print("The two passwords are different, try again")
                 continue

@@ -53,6 +53,20 @@ class VaultTest(unittest.TestCase):
             vault.delete(5)
         self.assertEqual(len(vault.entries), 1)
 
+    def test_master_password_limit_is_exactly_12_characters(self):
+        with self.assertRaises(ValueError):
+            Vault(self.path).create("a" * 11)
+        self.assertFalse(os.path.exists(self.path))      # a refused password creates nothing
+        Vault(self.path).create("a" * 12)
+        self.assertTrue(os.path.exists(self.path))
+
+    @unittest.skipIf(os.name == "nt", "file permissions work differently on Windows")
+    def test_vault_file_is_private_and_no_temporary_copy_is_left(self):
+        vault = self.new_vault()
+        vault.add("Gmail", "luca", "s3cret!")
+        self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o600)
+        self.assertEqual(os.listdir(self.folder.name), ["vault.json"])
+
     def test_short_master_password_and_empty_fields_are_refused(self):
         with self.assertRaises(ValueError):
             Vault(self.path).create("short")
